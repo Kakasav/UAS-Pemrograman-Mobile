@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -7,7 +8,6 @@ import '../widgets/state_views.dart';
 import '../widgets/wishlist_card.dart';
 
 /// Daftar Wishlist dengan filter status, pencarian, dan pull-to-refresh.
-/// Menangani 4 kondisi: loading, error (Coba Lagi), kosong, dan data tersedia.
 class WishlistListPage extends StatefulWidget {
   const WishlistListPage({super.key});
 
@@ -49,10 +49,20 @@ class _WishlistListPageState extends State<WishlistListPage> {
               )
             : const Text('Daftar Wishlist'),
         actions: [
+          // Tombol Scan Google ML Kit.
+          IconButton(
+            tooltip: 'Scan ML Kit',
+            icon: const Icon(Icons.document_scanner_outlined),
+            onPressed: () => Get.toNamed(AppRoutes.scan),
+          ),
+
+          // Tombol pencarian.
           IconButton(
             tooltip: _searching ? 'Tutup pencarian' : 'Cari',
             icon: Icon(_searching ? Icons.close : Icons.search),
-            onPressed: _searching ? _tutupPencarian : () => setState(() => _searching = true),
+            onPressed: _searching
+                ? _tutupPencarian
+                : () => setState(() => _searching = true),
           ),
         ],
         bottom: PreferredSize(
@@ -62,7 +72,10 @@ class _WishlistListPageState extends State<WishlistListPage> {
             child: Obx(
               () => ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 children: [
                   for (final f in WishlistFilter.values)
                     Padding(
@@ -85,8 +98,11 @@ class _WishlistListPageState extends State<WishlistListPage> {
           final items = _controller.wishlists;
 
           if (_controller.isLoading.value && items.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
           }
+
           if (_controller.errorMessage.value != null) {
             return ScrollableFill(
               child: ErrorView(
@@ -95,9 +111,12 @@ class _WishlistListPageState extends State<WishlistListPage> {
               ),
             );
           }
+
           if (items.isEmpty) {
-            final adaFilter = _controller.filter.value != WishlistFilter.semua ||
+            final adaFilter =
+                _controller.filter.value != WishlistFilter.semua ||
                 _controller.searchQuery.value.isNotEmpty;
+
             return ScrollableFill(
               child: EmptyView(
                 message: adaFilter
@@ -105,7 +124,9 @@ class _WishlistListPageState extends State<WishlistListPage> {
                     : 'Belum ada wishlist.\nTambahkan barang incaran pertamamu!',
                 icon: Icons.card_giftcard,
                 actionLabel: adaFilter ? null : 'Tambah Wishlist',
-                onAction: adaFilter ? null : () => Get.toNamed(AppRoutes.wishlistForm),
+                onAction: adaFilter
+                    ? null
+                    : () => Get.toNamed(AppRoutes.wishlistForm),
               ),
             );
           }
@@ -117,9 +138,13 @@ class _WishlistListPageState extends State<WishlistListPage> {
             separatorBuilder: (_, __) => const SizedBox(height: 8),
             itemBuilder: (context, index) {
               final w = items[index];
+
               return WishlistCard(
                 wishlist: w,
-                onTap: () => Get.toNamed(AppRoutes.wishlistDetail, arguments: w.id),
+                onTap: () => Get.toNamed(
+                  AppRoutes.wishlistDetail,
+                  arguments: w.id,
+                ),
               );
             },
           );
